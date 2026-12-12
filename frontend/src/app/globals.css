@@ -1,6 +1,29 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Fireflies-style dark palette (approximated from the real app) */
+  --color-app: #0b0b0d;
+  --color-panel: #121214;
+  --color-raised: #1b1b1f;
+  --color-line: #26262b;
+  --color-muted: #8d8d97;
+  --color-soft: #c9c9d1;
+  --color-brand: #5b2fe6;
+  --color-brand-hover: #6e45f2;
+  --color-brand-soft: #231a4d;
+  --color-brand-text: #a08bff;
+  --color-ok: #4ade80;
+}
+
+html,
 body {
-  background: #f6f7fb;
-  color: #1f2433;
+  background: var(--color-app);
+  color: #f2f2f5;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2c2c32 transparent;
 }

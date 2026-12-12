@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
-import Sidebar from "@/components/Sidebar";
-import Topbar from "@/components/Topbar";
+import PromoBanner from "@/components/PromoBanner";
+import IconRail from "@/components/IconRail";
+import { ToastProvider } from "@/components/Toast";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Fireflies Clone",
@@ -10,15 +14,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body className="font-sans antialiased">
-        <div className="flex h-screen overflow-hidden">
-          <Sidebar />
-          <div className="flex flex-1 flex-col min-w-0">
-            <Topbar />
-            <main className="flex-1 overflow-y-auto">{children}</main>
+        <ToastProvider>
+          <div className="flex h-screen flex-col overflow-hidden">
+            <PromoBanner />
+            <div className="flex min-h-0 flex-1">
+              <IconRail />
+              {children}
+            </div>
           </div>
-        </div>
+        </ToastProvider>
       </body>
     </html>
   );

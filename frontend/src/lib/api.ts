@@ -11,10 +11,19 @@ export type Meeting = {
   participants: Participant[];
 };
 
-export async function fetchMeetings(params: { q?: string; sort?: string }): Promise<Meeting[]> {
+export type MeetingQuery = {
+  q?: string;
+  sort?: string;
+  participant?: string;
+  date_from?: string;
+  date_to?: string;
+};
+
+export async function fetchMeetings(params: MeetingQuery): Promise<Meeting[]> {
   const sp = new URLSearchParams();
-  if (params.q) sp.set("q", params.q);
-  if (params.sort) sp.set("sort", params.sort);
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) sp.set(key, value);
+  });
   const res = await fetch(`${API_URL}/meetings?${sp.toString()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to load meetings");
   return res.json();
