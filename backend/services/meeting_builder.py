@@ -26,10 +26,10 @@ def create_meeting_from_segments(
 
     if segments:
         meeting.duration_sec = int(segments[-1]["end_sec"])
-        notes = generate_notes(segments)
+        notes = generate_notes(segments, today=meeting.date)
         meeting.summary = notes["summary"]
         for item in notes["action_items"]:
-            meeting.action_items.append(models.ActionItem(text=item["text"], assignee=item["assignee"]))
+            meeting.action_items.append(models.ActionItem(text=item["text"], assignee=item["assignee"], due_date=item["due_date"]))
         for topic in notes["topics"]:
             meeting.topics.append(models.Topic(title=topic["title"], start_sec=topic["start_sec"]))
         meeting.tags = get_or_create_tags(db, notes["tags"])

@@ -55,7 +55,7 @@ def summarize_meeting(meeting_id: int, db: Session = Depends(get_db)):
         {"speaker": s.speaker, "start_sec": s.start_sec, "end_sec": s.end_sec, "text": s.text}
         for s in meeting.segments
     ]
-    notes = generate_notes(segments)
+    notes = generate_notes(segments, today=meeting.date)
     meeting.summary = notes["summary"]
 
     meeting.topics.clear()  # delete-orphan cascade removes the old rows
@@ -65,7 +65,7 @@ def summarize_meeting(meeting_id: int, db: Session = Depends(get_db)):
     existing = {a.text.strip().lower() for a in meeting.action_items}
     for item in notes["action_items"]:
         if item["text"].lower() not in existing:
-            meeting.action_items.append(models.ActionItem(text=item["text"], assignee=item["assignee"]))
+            meeting.action_items.append(models.ActionItem(text=item["text"], assignee=item["assignee"], due_date=item["due_date"]))
 
     if not meeting.tags:  # never overwrite tags the user chose
         meeting.tags = get_or_create_tags(db, notes["tags"])
