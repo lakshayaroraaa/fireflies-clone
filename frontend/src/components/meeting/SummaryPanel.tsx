@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useToast } from "@/components/Toast";
 import { formatTime } from "@/lib/time";
+import { regenerateSummary } from "@/lib/ingestApi";
 import type { ActionItem, MeetingDetail } from "@/lib/meetingApi";
 import ActionItems from "./ActionItems";
 
@@ -22,12 +24,27 @@ export default function SummaryPanel({
   meeting,
   onSeek,
   onActionItems,
+  onMeeting,
 }: {
   meeting: MeetingDetail;
   onSeek: (sec: number) => void;
   onActionItems: (items: ActionItem[]) => void;
+  onMeeting: (m: MeetingDetail) => void;
 }) {
   const { toast } = useToast();
+  const [busy, setBusy] = useState(false);
+
+  const regenerate = async () => {
+    setBusy(true);
+    try {
+      onMeeting(await regenerateSummary(meeting.id));
+      toast("Notes regenerated");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not regenerate the notes");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -36,10 +53,11 @@ export default function SummaryPanel({
         title="Overview"
         action={
           <button
-            onClick={() => toast("Summary regeneration is coming soon")}
-            className="inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-xs text-soft hover:bg-raised"
+            onClick={regenerate}
+            disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-xs text-soft hover:bg-raised disabled:opacity-60"
           >
-            <RefreshCw size={12} /> Regenerate
+            <RefreshCw size={12} className={busy ? "animate-spin" : ""} /> {busy ? "Regenerating" : "Regenerate"}
           </button>
         }
       >

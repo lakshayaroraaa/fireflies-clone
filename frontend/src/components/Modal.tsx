@@ -6,10 +6,12 @@ import { X } from "lucide-react";
 export default function Modal({
   open,
   onClose,
+  wide = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   useEffect(() => {
@@ -23,10 +25,14 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-md rounded-xl border border-line bg-panel p-8 shadow-2xl">
+      <div
+        className={`relative w-full rounded-xl border border-line bg-panel p-8 shadow-2xl ${
+          wide ? "max-w-xl" : "max-w-md"
+        }`}
+      >
         <button
           onClick={onClose}
           aria-label="Close"

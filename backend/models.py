@@ -78,3 +78,16 @@ class Topic(Base):
     start_sec = Column(Float, nullable=False)
 
     meeting = relationship("Meeting", back_populates="topics")
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    tab = Column(String(20), nullable=False, default="Updates")   # Updates | Auto-Fill | Status
+    icon = Column(String(20), nullable=False, default="mail")     # mail | video | calendar
+    title = Column(String(200), nullable=False)
+    body = Column(String(500), nullable=False)
+    action = Column(String(50), nullable=True)                    # label of the button, if any
+    unread = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)

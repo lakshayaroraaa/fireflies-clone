@@ -1,0 +1,43 @@
+from datetime import datetime
+from typing import List, Optional
+
+from sqlalchemy.orm import Session
+
+import models
+from services.participants import get_or_create_participants
+from services.summary import generate_notes
+
+
+def create_meeting_from_segments(
+    db: Session,
+    title: str,
+    segments: List[dict],
+    participants: List[str],
+    date: Optional[datetime] = None,
+) -> models.Meeting:
+    """Single place that builds a meeting: transcript, generated notes, people, notification."""
+    meeting = models.Meeting(title=title.strip(), date=date or datetime.utcnow())
+    names = list(participants)
+
+    for seg in segments:
+        meeting.segments.append(models.TranscriptSegment(**seg))
+        names.append(seg["speaker"])
+
+    if segments:
+        meeting.duration_sec = int(segments[-1]["end_sec"])
+        notes = generate_notes(segments)
+        meeting.summary = notes["summary"]
+        for item in notes["action_items"]:
+            meeting.action_items.append(models.ActionItem(text=item["text"], assignee=item["assignee"]))
+        for topic in notes["topics"]:
+            meeting.topics.append(models.Topic(title=topic["title"], start_sec=topic["start_sec"]))
+
+    meeting.participants = get_or_create_participants(db, [n for n in names if n != "Unknown"])
+    db.add(meeting)
+    db.add(models.Notification(
+        tab="Status", icon="calendar", title="Transcript ready",
+        body=f"{meeting.title} has been processed.",
+    ))
+    db.commit()
+    db.refresh(meeting)
+    return meeting

@@ -79,3 +79,19 @@ class ActionItemUpdate(BaseModel):
     assignee: Optional[str] = None
     due_date: Optional[datetime] = None
     done: Optional[bool] = None
+
+
+# ---------- Notifications ----------
+class NotificationOut(ORMModel):
+    id: int
+    tab: str
+    icon: str
+    title: str
+    body: str
+    action: Optional[str] = None
+    unread: bool
+    created_at: datetime
+
+
+class NotificationUpdate(BaseModel):
+    unread: bool

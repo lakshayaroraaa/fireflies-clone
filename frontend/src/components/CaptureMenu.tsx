@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, Mic, Upload, Video } from "lucide-react";
+import { CalendarDays, ChevronDown, FileText, Mic, Upload, Video } from "lucide-react";
 import LiveMeetingModal from "./LiveMeetingModal";
+import AddMeetingModal from "./AddMeetingModal";
 import { useToast } from "./Toast";
 
 export default function CaptureMenu() {
   const [open, setOpen] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -27,8 +29,9 @@ export default function CaptureMenu() {
 
   const items = [
     { label: "Add to live meeting", icon: Video, run: () => { setOpen(false); setLiveOpen(true); } },
+    { label: "Add transcript", icon: FileText, run: () => { setOpen(false); setAddOpen(true); } },
     { label: "Schedule new meeting", icon: CalendarDays, run: () => soon("Scheduling") },
-    { label: "Upload audio or video", icon: Upload, run: () => soon("Audio upload") },
+    { label: "Upload audio or video", icon: Upload, run: () => soon("Audio transcription") },
     { label: "Start recording", icon: Mic, run: () => soon("Recording") },
   ];
 
@@ -59,6 +62,7 @@ export default function CaptureMenu() {
       )}
 
       <LiveMeetingModal open={liveOpen} onClose={() => setLiveOpen(false)} />
+      <AddMeetingModal open={addOpen} onClose={() => setAddOpen(false)} />
     </div>
   );
 }

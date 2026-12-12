@@ -169,6 +169,17 @@ for m in MEETINGS:
 
     db.add(meeting)
 
+NOTICES = [
+    ("Updates", "mail", "New in Email Assistant", "Rules, custom labels, and suspicious email flagging.", "Try now", True, 140),
+    ("Updates", "video", "Meet FredBots: live webinar Dec 10", "Give Fred a job he can keep doing. See one built live at 4 PM UTC.", "Save Your Spot", True, 150),
+    ("Status", "calendar", "Transcript ready", "Q4 Product Roadmap Planning has been processed.", None, False, 1500),
+]
+for tab, icon, title, body, action, unread, mins_ago in NOTICES:
+    db.add(models.Notification(
+        tab=tab, icon=icon, title=title, body=body, action=action, unread=unread,
+        created_at=now - timedelta(minutes=mins_ago),
+    ))
+
 db.commit()
 db.close()
 print(f"Seeded {len(MEETINGS)} meetings and {len(PEOPLE)} participants.")

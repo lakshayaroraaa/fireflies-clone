@@ -22,7 +22,7 @@ export default function Topbar({ title, onSearch }: { title: string; onSearch?: 
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-line px-6">
-      <h1 className="text-[15px] text-soft">{title}</h1>
+      <p className="text-[15px] text-soft">{title}</p>
 
       <div className="flex items-center gap-4">
         <button

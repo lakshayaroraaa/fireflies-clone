@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import models
 from database import engine, Base
-from routers import meetings, action_items
+from routers import meetings, action_items, ingest, notifications
 
 Base.metadata.create_all(bind=engine)
 
@@ -16,8 +16,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(ingest.router)
 app.include_router(meetings.router)
 app.include_router(action_items.router)
+app.include_router(notifications.router)
 
 
 @app.get("/")

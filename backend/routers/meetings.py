@@ -2,35 +2,17 @@ from datetime import date, datetime, time
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, or_
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, selectinload
 
 import models
 import schemas
 from database import get_db
+from services.meeting_builder import create_meeting_from_segments
+from services.participants import get_or_create_participants
 from services.transcript import parse_transcript
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
-
-
-def get_or_create_participants(db: Session, names: List[str]) -> List[models.Participant]:
-    """Reuse existing people (matched by name, ignoring case) or create new ones."""
-    result, seen = [], set()
-    for raw in names:
-        name = raw.strip()
-        if not name or name.lower() in seen:
-            continue
-        seen.add(name.lower())
-        person = (
-            db.query(models.Participant)
-            .filter(func.lower(models.Participant.name) == name.lower())
-            .first()
-        )
-        if not person:
-            person = models.Participant(name=name)
-            db.add(person)
-        result.append(person)
-    return result
 
 
 def get_meeting_or_404(db: Session, meeting_id: int) -> models.Meeting:
@@ -77,25 +59,10 @@ def get_meeting(meeting_id: int, db: Session = Depends(get_db)):
 
 @router.post("", response_model=schemas.MeetingDetailOut, status_code=201)
 def create_meeting(payload: schemas.MeetingCreate, db: Session = Depends(get_db)):
-    meeting = models.Meeting(
-        title=payload.title.strip(),
-        date=payload.date or datetime.utcnow(),
+    segments = parse_transcript(payload.transcript) if payload.transcript else []
+    return create_meeting_from_segments(
+        db, payload.title, segments, payload.participants, payload.date
     )
-    names = list(payload.participants)
-
-    if payload.transcript:
-        parsed = parse_transcript(payload.transcript)
-        for seg in parsed:
-            meeting.segments.append(models.TranscriptSegment(**seg))
-            names.append(seg["speaker"])
-        if parsed:
-            meeting.duration_sec = int(parsed[-1]["end_sec"])
-
-    meeting.participants = get_or_create_participants(db, names)
-    db.add(meeting)
-    db.commit()
-    db.refresh(meeting)
-    return meeting
 
 
 @router.patch("/{meeting_id}", response_model=schemas.MeetingDetailOut)

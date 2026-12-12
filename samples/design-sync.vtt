@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:02.000 --> 00:00:09.000
+<v Ananya Iyer>Today I want to walk through the new onboarding flow for the mobile app.</v>
+
+00:00:10.000 --> 00:00:17.500
+<v Rahul Verma>The progress bar at the top is a nice touch. Does it work for users who skip steps?</v>
+
+00:00:18.000 --> 00:00:27.000
+<v Ananya Iyer>Good question. I'll add a skipped state and share the updated prototype tomorrow.</v>
+
+00:00:28.000 --> 00:00:36.000
+<v Karan Mehta>From engineering, we need to confirm the analytics events before we build any of this.</v>
+
+00:00:37.000 --> 00:00:44.000
+<v Rahul Verma>I can write the analytics event list and send it to the team by Monday.</v>

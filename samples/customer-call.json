@@ -1,0 +1,10 @@
+{
+  "title": "Customer feedback call - Globex",
+  "segments": [
+    {"speaker": "Priya Sharma", "start": 0, "end": 8, "text": "Thanks for making time. We would love to hear how reporting works for your team today."},
+    {"speaker": "Daniel Kim", "start": 9, "end": 20, "text": "Reporting is slow. Our analysts export everything to spreadsheets and rebuild the charts by hand every week."},
+    {"speaker": "Priya Sharma", "start": 21, "end": 29, "text": "That is useful. I'll share your feedback with the product team and follow up with a roadmap update next week."},
+    {"speaker": "Daniel Kim", "start": 30, "end": 41, "text": "Great. Scheduled reports by email would save us hours. Please send us a pricing sheet for the analytics add-on too."},
+    {"speaker": "Priya Sharma", "start": 42, "end": 50, "text": "Absolutely. I will send the pricing sheet by tomorrow."}
+  ]
+}

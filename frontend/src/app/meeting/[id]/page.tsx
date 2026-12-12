@@ -106,7 +106,7 @@ export default function MeetingPage() {
             onSeek={(s) => seek(s)}
             onSpeed={setSpeed}
           />
-          <SummaryPanel meeting={meeting} onSeek={(s) => seek(s, true)} onActionItems={setActionItems} />
+          <SummaryPanel meeting={meeting} onSeek={(s) => seek(s, true)} onActionItems={setActionItems} onMeeting={setMeeting} />
         </main>
 
         <TranscriptPanel

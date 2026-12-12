@@ -1,0 +1,9 @@
+Priya Sharma: Thanks for joining the sprint planning. Let's review what carried over from last sprint.
+Rahul Verma: The payment retry feature is almost done. I'll finish the tests and open the pull request by Friday.
+Priya Sharma: Great. Ananya, can you share the final checkout designs before Wednesday?
+Ananya Iyer: Yes, I will send the updated checkout designs on Tuesday so engineering can start early.
+Karan Mehta: The checkout redesign needs a new API endpoint for saved cards. I'll write the technical design this week.
+Priya Sharma: We should also fix the slow search results. Karan, is that realistic for this sprint?
+Karan Mehta: Search indexing is about three days of work. I can take it after the checkout API is done.
+Rahul Verma: We need to update the release notes template as well. I'll handle that on Thursday.
+Priya Sharma: Perfect. The sprint goal is checkout redesign, payment retries and faster search.
