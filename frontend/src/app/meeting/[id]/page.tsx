@@ -3,13 +3,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { MessageSquare, ScrollText } from "lucide-react";
+import AskChat from "@/components/AskChat";
+import { useToast } from "@/components/Toast";
 import Topbar from "@/components/Topbar";
 import Player from "@/components/meeting/Player";
 import TranscriptPanel from "@/components/meeting/TranscriptPanel";
 import SummaryPanel from "@/components/meeting/SummaryPanel";
 import InsightsRail from "@/components/meeting/InsightsRail";
 import MeetingHeader from "@/components/meeting/MeetingHeader";
-import { fetchMeeting, type ActionItem, type MeetingDetail } from "@/lib/meetingApi";
+import {
+  createAnnotation, deleteAnnotation, fetchMeeting,
+  type ActionItem, type AnnotationKind, type MeetingDetail,
+} from "@/lib/meetingApi";
 
 export default function MeetingPage() {
   const params = useParams<{ id: string }>();
@@ -23,6 +29,9 @@ export default function MeetingPage() {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [speakerFilter, setSpeakerFilter] = useState<string | null>(null);
+  const [rightTab, setRightTab] = useState<"transcript" | "ask">("transcript");
+  const [initialQuery, setInitialQuery] = useState("");
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!Number.isInteger(id)) return setStatus("missing");
@@ -35,6 +44,15 @@ export default function MeetingPage() {
   }, [id]);
 
   const duration = meeting?.duration_sec ?? 0;
+
+  // Links from global search / Ask Fred look like /meeting/3?t=96&q=roadmap: jump there once loaded.
+  useEffect(() => {
+    if (status !== "ready") return;
+    const params = new URLSearchParams(window.location.search);
+    const t = Number(params.get("t"));
+    if (params.get("t") && Number.isFinite(t)) setTime(Math.max(0, t));
+    setInitialQuery(params.get("q") ?? "");
+  }, [status]);
 
   // advance the clock while playing (4 ticks per second)
   useEffect(() => {
@@ -62,6 +80,29 @@ export default function MeetingPage() {
     for (const s of meeting.segments) if (s.start_sec <= time) current = s.id;
     return current;
   }, [meeting, time]);
+
+  const annotate = async (segmentId: number, kind: AnnotationKind, body?: string) => {
+    try {
+      const created = await createAnnotation(id, { segment_id: segmentId, kind, body });
+      setMeeting((m) =>
+        m && !m.annotations.some((a) => a.id === created.id)
+          ? { ...m, annotations: [...m.annotations, created].sort((a, b) => a.start_sec - b.start_sec) }
+          : m
+      );
+      toast(kind === "highlight" ? "Line highlighted" : kind === "soundbite" ? "Soundbite saved" : "Comment added");
+    } catch {
+      toast("Could not save that. Please try again.");
+    }
+  };
+
+  const removeAnnotation = async (annotationId: number) => {
+    try {
+      await deleteAnnotation(annotationId);
+      setMeeting((m) => (m ? { ...m, annotations: m.annotations.filter((a) => a.id !== annotationId) } : m));
+    } catch {
+      toast("Could not remove that. Please try again.");
+    }
+  };
 
   const setActionItems = (items: ActionItem[]) =>
     setMeeting((m) => (m ? { ...m, action_items: items } : m));
@@ -106,17 +147,50 @@ export default function MeetingPage() {
             onSeek={(s) => seek(s)}
             onSpeed={setSpeed}
           />
-          <SummaryPanel meeting={meeting} onSeek={(s) => seek(s, true)} onActionItems={setActionItems} onMeeting={setMeeting} />
+          <SummaryPanel meeting={meeting} onSeek={(s) => seek(s, true)} onActionItems={setActionItems} onMeeting={setMeeting} onRemoveAnnotation={removeAnnotation} />
         </main>
 
-        <TranscriptPanel
-          segments={meeting.segments}
-          activeId={activeId}
-          playing={playing}
-          speakerFilter={speakerFilter}
-          onClearSpeaker={() => setSpeakerFilter(null)}
-          onSeek={(s) => seek(s, true)}
-        />
+        <aside className="flex h-[600px] shrink-0 flex-col border-t border-line xl:h-auto xl:w-[420px] xl:border-l xl:border-t-0">
+          <div className="flex shrink-0 border-b border-line px-2">
+            {([
+              ["transcript", "Transcript", ScrollText],
+              ["ask", "Ask Fred", MessageSquare],
+            ] as const).map(([key, label, Icon]) => (
+              <button
+                key={key}
+                onClick={() => setRightTab(key)}
+                className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm transition ${
+                  rightTab === key ? "border-brand text-white" : "border-transparent text-muted hover:text-soft"
+                }`}
+              >
+                <Icon size={15} /> {label}
+              </button>
+            ))}
+          </div>
+
+          <div className={`min-h-0 flex-1 flex-col ${rightTab === "transcript" ? "flex" : "hidden"}`}>
+            <TranscriptPanel
+              segments={meeting.segments}
+              activeId={activeId}
+              playing={playing}
+              speakerFilter={speakerFilter}
+              onClearSpeaker={() => setSpeakerFilter(null)}
+              onSeek={(s) => seek(s, true)}
+              annotations={meeting.annotations}
+              initialQuery={initialQuery}
+              onAnnotate={annotate}
+              onRemoveAnnotation={removeAnnotation}
+            />
+          </div>
+          <div className={`min-h-0 flex-1 flex-col ${rightTab === "ask" ? "flex" : "hidden"}`}>
+            <AskChat
+              meetingId={meeting.id}
+              placeholder="Ask about this meeting..."
+              suggestions={["Summarise this meeting", "What are the action items?", "What was decided?", "Who said what about the timeline?"]}
+              onSeek={(s) => seek(s, true)}
+            />
+          </div>
+        </aside>
       </div>
     </div>
   );

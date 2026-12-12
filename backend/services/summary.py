@@ -91,9 +91,15 @@ def _topics(segments: list[dict]) -> list[dict]:
     return topics
 
 
+def _tags(segments: list[dict]) -> list[str]:
+    """The three most frequent meaningful words in the whole meeting, as tag names."""
+    return [w.capitalize() for w in _keywords(" ".join(s["text"] for s in segments), 3)]
+
+
 def generate_notes(segments: list[dict]) -> dict:
-    """Returns {"summary": str, "action_items": [{text, assignee}], "topics": [{title, start_sec}]}."""
+    """Returns {"summary", "action_items": [{text, assignee}], "topics": [{title, start_sec}], "tags": [str]}."""
     return {
+        "tags": _tags(segments),
         "summary": _summary(segments),
         "action_items": _action_items(segments),
         "topics": _topics(segments),

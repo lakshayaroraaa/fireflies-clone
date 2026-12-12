@@ -14,6 +14,15 @@ meeting_participants = Table(
 )
 
 
+# Link table: many meetings <-> many tags
+meeting_tags = Table(
+    "meeting_tags",
+    Base.metadata,
+    Column("meeting_id", Integer, ForeignKey("meetings.id", ondelete="CASCADE"), primary_key=True),
+    Column("tag_id", Integer, ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
 class Meeting(Base):
     __tablename__ = "meetings"
 
@@ -31,6 +40,9 @@ class Meeting(Base):
     action_items = relationship("ActionItem", back_populates="meeting", cascade="all, delete-orphan")
     topics = relationship("Topic", back_populates="meeting",
                           cascade="all, delete-orphan", order_by="Topic.start_sec")
+    tags = relationship("Tag", secondary=meeting_tags, back_populates="meetings", order_by="Tag.name")
+    annotations = relationship("Annotation", back_populates="meeting",
+                               cascade="all, delete-orphan", order_by="Annotation.start_sec")
 
 
 class Participant(Base):
@@ -91,3 +103,29 @@ class Notification(Base):
     action = Column(String(50), nullable=True)                    # label of the button, if any
     unread = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class Tag(Base):
+    __tablename__ = "tags"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(40), nullable=False, unique=True)
+
+    meetings = relationship("Meeting", secondary=meeting_tags, back_populates="tags")
+
+
+class Annotation(Base):
+    """A highlight, comment or soundbite attached to one transcript line."""
+    __tablename__ = "annotations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    meeting_id = Column(Integer, ForeignKey("meetings.id", ondelete="CASCADE"), nullable=False, index=True)
+    segment_id = Column(Integer, ForeignKey("transcript_segments.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind = Column(String(20), nullable=False)          # highlight | comment | soundbite
+    body = Column(Text, nullable=True)                 # comment text (empty for highlights / soundbites)
+    author = Column(String(100), nullable=False, default="Lakshay")
+    start_sec = Column(Float, nullable=False)          # copied from the line, so a soundbite is a clip range
+    end_sec = Column(Float, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    meeting = relationship("Meeting", back_populates="annotations")

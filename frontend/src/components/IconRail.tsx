@@ -6,7 +6,9 @@ import {
   Home, Video, Bot, CalendarDays, Sparkles, BarChart3, Zap,
   UserPlus, Download, Layers, Settings, Smile, type LucideIcon,
 } from "lucide-react";
+import { useState } from "react";
 import { useToast } from "./Toast";
+import SettingsModal from "./SettingsModal";
 
 type Item = { label: string; icon: LucideIcon; href?: string };
 
@@ -29,7 +31,7 @@ const BOTTOM: Item[] = [
   { label: "Feedback", icon: Smile },
 ];
 
-function RailButton({ item, active }: { item: Item; active?: boolean }) {
+function RailButton({ item, active, onClick }: { item: Item; active?: boolean; onClick?: () => void }) {
   const { toast } = useToast();
   const Icon = item.icon;
   const cls = `relative grid h-10 w-10 place-items-center rounded-lg transition ${
@@ -44,7 +46,7 @@ function RailButton({ item, active }: { item: Item; active?: boolean }) {
     );
   }
   return (
-    <button title={item.label} className={cls} onClick={() => toast(`${item.label} is coming soon`)}>
+    <button title={item.label} className={cls} onClick={onClick ?? (() => toast(`${item.label} is coming soon`))}>
       <Icon size={19} />
     </button>
   );
@@ -53,10 +55,18 @@ function RailButton({ item, active }: { item: Item; active?: boolean }) {
 export default function IconRail() {
   const pathname = usePathname();
   const meetingsActive = pathname === "/" || pathname.startsWith("/meeting");
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <nav className="hidden w-[60px] shrink-0 flex-col items-center border-r border-line bg-app py-4 md:flex">
-      <div className="mb-5 grid h-8 w-8 place-items-center rounded-md bg-emerald-600 text-sm font-semibold">L</div>
+      <button
+        aria-label="Profile and settings"
+        title="Profile and settings"
+        onClick={() => setSettingsOpen(true)}
+        className="mb-5 grid h-8 w-8 place-items-center rounded-md bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500"
+      >
+        L
+      </button>
 
       <div className="flex flex-col gap-1.5">
         {TOP.map((i) => (
@@ -79,9 +89,10 @@ export default function IconRail() {
 
       <div className="mt-auto flex flex-col gap-1.5">
         {BOTTOM.map((i) => (
-          <RailButton key={i.label} item={i} />
+          <RailButton key={i.label} item={i} onClick={i.label === "Settings" ? () => setSettingsOpen(true) : undefined} />
         ))}
       </div>
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </nav>
   );
 }

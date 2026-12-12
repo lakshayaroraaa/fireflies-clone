@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, selectinload
 
 import models
@@ -10,6 +10,7 @@ import schemas
 from database import get_db
 from services.meeting_builder import create_meeting_from_segments
 from services.participants import get_or_create_participants
+from services.tags import get_or_create_tags
 from services.transcript import parse_transcript
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
@@ -26,23 +27,27 @@ def get_meeting_or_404(db: Session, meeting_id: int) -> models.Meeting:
 def list_meetings(
     q: Optional[str] = Query(None, description="Search title or participant name"),
     participant: Optional[str] = Query(None),
+    tag: Optional[str] = Query(None, description="Only meetings with this tag"),
     date_from: Optional[date] = Query(None),
     date_to: Optional[date] = Query(None),
     sort: str = Query("newest", pattern="^(newest|oldest)$"),
     db: Session = Depends(get_db),
 ):
-    query = db.query(models.Meeting).options(selectinload(models.Meeting.participants))
+    query = db.query(models.Meeting).options(selectinload(models.Meeting.participants), selectinload(models.Meeting.tags))
 
     if q:
         like = f"%{q}%"
         query = query.filter(or_(
             models.Meeting.title.ilike(like),
             models.Meeting.participants.any(models.Participant.name.ilike(like)),
+            models.Meeting.tags.any(models.Tag.name.ilike(like)),
         ))
     if participant:
         query = query.filter(
             models.Meeting.participants.any(models.Participant.name.ilike(f"%{participant}%"))
         )
+    if tag:
+        query = query.filter(models.Meeting.tags.any(func.lower(models.Tag.name) == tag.strip().lower()))
     if date_from:
         query = query.filter(models.Meeting.date >= datetime.combine(date_from, time.min))
     if date_to:
@@ -72,6 +77,8 @@ def update_meeting(meeting_id: int, payload: schemas.MeetingUpdate, db: Session 
         meeting.title = payload.title.strip()
     if payload.participants is not None:
         meeting.participants = get_or_create_participants(db, payload.participants)
+    if payload.tags is not None:
+        meeting.tags = get_or_create_tags(db, payload.tags)
     db.commit()
     db.refresh(meeting)
     return meeting

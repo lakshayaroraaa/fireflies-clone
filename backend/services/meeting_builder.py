@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 import models
 from services.participants import get_or_create_participants
 from services.summary import generate_notes
+from services.tags import get_or_create_tags
 
 
 def create_meeting_from_segments(
@@ -31,6 +32,7 @@ def create_meeting_from_segments(
             meeting.action_items.append(models.ActionItem(text=item["text"], assignee=item["assignee"]))
         for topic in notes["topics"]:
             meeting.topics.append(models.Topic(title=topic["title"], start_sec=topic["start_sec"]))
+        meeting.tags = get_or_create_tags(db, notes["tags"])
 
     meeting.participants = get_or_create_participants(db, [n for n in names if n != "Unknown"])
     db.add(meeting)

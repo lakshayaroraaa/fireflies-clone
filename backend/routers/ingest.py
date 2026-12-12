@@ -11,6 +11,7 @@ from database import get_db
 from services.meeting_builder import create_meeting_from_segments
 from services.participants import get_or_create_participants
 from services.summary import generate_notes
+from services.tags import get_or_create_tags
 from services.transcript import parse_transcript_file
 
 router = APIRouter(prefix="/meetings", tags=["ingest"])
@@ -65,6 +66,9 @@ def summarize_meeting(meeting_id: int, db: Session = Depends(get_db)):
     for item in notes["action_items"]:
         if item["text"].lower() not in existing:
             meeting.action_items.append(models.ActionItem(text=item["text"], assignee=item["assignee"]))
+
+    if not meeting.tags:  # never overwrite tags the user chose
+        meeting.tags = get_or_create_tags(db, notes["tags"])
 
     db.commit()
     db.refresh(meeting)

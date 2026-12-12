@@ -19,11 +19,26 @@ export type ActionItem = {
 
 export type Topic = { id: number; title: string; start_sec: number };
 
+export type AnnotationKind = "highlight" | "comment" | "soundbite";
+
+export type Annotation = {
+  id: number;
+  meeting_id: number;
+  segment_id: number;
+  kind: AnnotationKind;
+  body: string | null;
+  author: string;
+  start_sec: number;
+  end_sec: number;
+  created_at: string;
+};
+
 export type MeetingDetail = Meeting & {
   media_url: string | null;
   segments: Segment[];
   action_items: ActionItem[];
   topics: Topic[];
+  annotations: Annotation[];
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -38,7 +53,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const fetchMeeting = (id: number) => request<MeetingDetail>(`/meetings/${id}`);
 
-export const updateMeeting = (id: number, body: { title?: string; participants?: string[] }) =>
+export const updateMeeting = (id: number, body: { title?: string; participants?: string[]; tags?: string[] }) =>
   request<MeetingDetail>(`/meetings/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const deleteMeeting = (id: number) => request<void>(`/meetings/${id}`, { method: "DELETE" });
@@ -50,3 +65,8 @@ export const updateActionItem = (id: number, body: Partial<Pick<ActionItem, "tex
   request<ActionItem>(`/action-items/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const deleteActionItem = (id: number) => request<void>(`/action-items/${id}`, { method: "DELETE" });
+
+export const createAnnotation = (meetingId: number, body: { segment_id: number; kind: AnnotationKind; body?: string }) =>
+  request<Annotation>(`/meetings/${meetingId}/annotations`, { method: "POST", body: JSON.stringify(body) });
+
+export const deleteAnnotation = (id: number) => request<void>(`/annotations/${id}`, { method: "DELETE" });

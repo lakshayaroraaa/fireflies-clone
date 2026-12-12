@@ -27,3 +27,36 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #2c2c32 transparent;
 }
+
+/* ---- Light theme: same tokens, different values. Toggled from Settings via <html data-theme="light"> ---- */
+:root[data-theme="light"] {
+  --color-app: #f6f6f9;
+  --color-panel: #ffffff;
+  --color-raised: #ececf2;
+  --color-line: #dcdce5;
+  --color-muted: #6b6b78;
+  --color-soft: #33333d;
+  --color-brand-soft: #e6e0fd;
+  --color-brand-text: #5b2fe6;
+  --color-ok: #15803d;
+}
+:root[data-theme="light"] body { color: #15151a; }
+:root[data-theme="light"] .text-white { color: #15151a; }
+:root[data-theme="light"] .hover\:text-white:hover { color: #15151a; }
+:root[data-theme="light"] .hover\:bg-white\/5:hover { background-color: rgb(0 0 0 / 0.05); }
+/* filled buttons keep white text in both themes */
+:root[data-theme="light"] .bg-brand,
+:root[data-theme="light"] .bg-red-600,
+:root[data-theme="light"] .bg-emerald-600 { color: #fff; }
+:root[data-theme="light"] .bg-brand .text-white,
+:root[data-theme="light"] .bg-emerald-600.text-white { color: #fff; }
+/* the promo banner is always a dark strip, so its text stays light */
+:root[data-theme="light"] [data-keep-dark] { color: #f2f2f5; }
+:root[data-theme="light"] [data-keep-dark] .text-white { color: #f2f2f5; }
+:root[data-theme="light"] [data-keep-dark] .text-brand-text { color: #a08bff; }
+/* green "Upgrade" button and badge need light-friendly colours */
+:root[data-theme="light"] .bg-emerald-950,
+:root[data-theme="light"] .bg-emerald-950\/40 { background-color: #dcfce7; }
+:root[data-theme="light"] .border-emerald-800 { border-color: #86efac; }
+:root[data-theme="light"] [data-keep-dark] .text-soft,
+:root[data-theme="light"] [data-keep-dark] .text-muted { color: #c9c9d1; }

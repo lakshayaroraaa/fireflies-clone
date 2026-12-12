@@ -38,6 +38,23 @@ class TopicOut(ORMModel):
     start_sec: float
 
 
+class TagOut(ORMModel):
+    id: int
+    name: str
+
+
+class AnnotationOut(ORMModel):
+    id: int
+    meeting_id: int
+    segment_id: int
+    kind: str
+    body: Optional[str] = None
+    author: str
+    start_sec: float
+    end_sec: float
+    created_at: datetime
+
+
 class MeetingListOut(ORMModel):
     id: int
     title: str
@@ -45,6 +62,7 @@ class MeetingListOut(ORMModel):
     duration_sec: int
     summary: Optional[str] = None
     participants: List[ParticipantOut] = []
+    tags: List[TagOut] = []
 
 
 class MeetingDetailOut(MeetingListOut):
@@ -53,6 +71,7 @@ class MeetingDetailOut(MeetingListOut):
     segments: List[SegmentOut] = []
     action_items: List[ActionItemOut] = []
     topics: List[TopicOut] = []
+    annotations: List[AnnotationOut] = []
 
 
 # ---------- Input schemas ----------
@@ -66,6 +85,67 @@ class MeetingCreate(BaseModel):
 class MeetingUpdate(BaseModel):
     title: Optional[str] = Field(default=None, min_length=1, max_length=200)
     participants: Optional[List[str]] = None
+    tags: Optional[List[str]] = None
+
+
+class AnnotationCreate(BaseModel):
+    segment_id: int
+    kind: str = Field(pattern="^(highlight|comment|soundbite)$")
+    body: Optional[str] = Field(default=None, max_length=1000)
+
+
+class AnnotationUpdate(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
+
+
+# ---------- Search / Ask ----------
+class SearchMeetingHit(BaseModel):
+    id: int
+    title: str
+    date: datetime
+
+
+class SearchLineHit(BaseModel):
+    meeting_id: int
+    meeting_title: str
+    segment_id: int
+    speaker: str
+    start_sec: float
+    text: str
+
+
+class SearchActionHit(BaseModel):
+    meeting_id: int
+    meeting_title: str
+    text: str
+    done: bool
+
+
+class SearchOut(BaseModel):
+    query: str
+    meetings: List[SearchMeetingHit] = []
+    lines: List[SearchLineHit] = []
+    action_items: List[SearchActionHit] = []
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=2, max_length=500)
+    meeting_id: Optional[int] = None  # leave empty to ask across every meeting
+
+
+class AskSource(BaseModel):
+    meeting_id: int
+    meeting_title: str
+    segment_id: int
+    speaker: str
+    start_sec: float
+    text: str
+
+
+class AskOut(BaseModel):
+    answer: str
+    sources: List[AskSource] = []
+    mode: str  # "llm" when a model answered, "local" for the built-in keyword engine
 
 
 class ActionItemCreate(BaseModel):

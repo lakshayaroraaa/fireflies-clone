@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarDays, Clock, Ellipsis, Link2, Pencil, Share2, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, CalendarDays, Clock, Download, Ellipsis, Link2, Pencil, Share2, Trash2 } from "lucide-react";
 import Modal from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { formatDate, formatDuration, initials } from "@/lib/api";
+import { exportUrl } from "@/lib/bonusApi";
 import { deleteMeeting, updateMeeting, type MeetingDetail } from "@/lib/meetingApi";
 
 export default function MeetingHeader({
@@ -22,12 +24,16 @@ export default function MeetingHeader({
   const [deleting, setDeleting] = useState(false);
   const [title, setTitle] = useState(meeting.title);
   const [people, setPeople] = useState(meeting.participants.map((p) => p.name).join(", "));
+  const [tags, setTags] = useState(meeting.tags.map((t) => t.name).join(", "));
+  const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setMenu(false);
+      if (exportRef.current && !exportRef.current.contains(e.target as Node)) setExportOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -46,6 +52,7 @@ export default function MeetingHeader({
   const openEdit = () => {
     setTitle(meeting.title);
     setPeople(meeting.participants.map((p) => p.name).join(", "));
+    setTags(meeting.tags.map((t) => t.name).join(", "));
     setMenu(false);
     setEditing(true);
   };
@@ -56,7 +63,8 @@ export default function MeetingHeader({
     setBusy(true);
     try {
       const names = people.split(",").map((n) => n.trim()).filter(Boolean);
-      onUpdated(await updateMeeting(meeting.id, { title: title.trim(), participants: names }));
+      const tagNames = tags.split(",").map((n) => n.trim()).filter(Boolean);
+      onUpdated(await updateMeeting(meeting.id, { title: title.trim(), participants: names, tags: tagNames }));
       setEditing(false);
       toast("Meeting updated");
     } catch {
@@ -101,9 +109,48 @@ export default function MeetingHeader({
               ))}
             </div>
           </div>
+          {meeting.tags.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {meeting.tags.map((t) => (
+                <Link
+                  key={t.id}
+                  href={`/?tag=${encodeURIComponent(t.name)}`}
+                  className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand-text hover:bg-brand/30"
+                >
+                  #{t.name}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <div ref={exportRef} className="relative">
+            <button
+              onClick={() => setExportOpen((o) => !o)}
+              className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm text-soft hover:bg-raised"
+            >
+              <Download size={15} /> Export
+            </button>
+            {exportOpen && (
+              <div className="absolute right-0 top-11 z-30 w-48 rounded-xl border border-line bg-raised p-1.5 shadow-2xl">
+                {([["pdf", "PDF document"], ["md", "Markdown"], ["txt", "Plain text"]] as const).map(([fmt, label]) => (
+                  <a
+                    key={fmt}
+                    href={exportUrl(meeting.id, fmt)}
+                    download
+                    onClick={() => {
+                      setExportOpen(false);
+                      toast(`Downloading ${label.toLowerCase()}`);
+                    }}
+                    className={itemCls}
+                  >
+                    {label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
           <button onClick={copyLink} className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium hover:bg-brand-hover">
             <Share2 size={15} /> Share
           </button>
@@ -134,6 +181,10 @@ export default function MeetingHeader({
           <label className="mt-4 block text-xs text-muted">
             Participants (comma separated)
             <input value={people} onChange={(e) => setPeople(e.target.value)} placeholder="Priya Sharma, Rahul Verma" className={input} />
+          </label>
+          <label className="mt-4 block text-xs text-muted">
+            Tags (comma separated)
+            <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Roadmap, Planning" className={input} />
           </label>
           <div className="mt-6 flex justify-end gap-2">
             <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-4 py-2 text-sm text-soft hover:bg-raised">Cancel</button>

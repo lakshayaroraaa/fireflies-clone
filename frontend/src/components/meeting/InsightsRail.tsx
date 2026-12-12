@@ -1,12 +1,13 @@
 "use client";
 
-import { FileText, ListChecks, ListTree } from "lucide-react";
+import { FileText, ListChecks, ListTree, Star } from "lucide-react";
 import { speakerColor } from "@/lib/time";
 import type { Segment } from "@/lib/meetingApi";
 
 const INDEX = [
   { id: "overview", label: "Overview", icon: FileText },
   { id: "outline", label: "Outline", icon: ListTree },
+  { id: "highlights", label: "Highlights", icon: Star },
   { id: "actions", label: "Action items", icon: ListChecks },
 ];
 

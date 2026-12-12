@@ -2,6 +2,8 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000
 
 export type Participant = { id: number; name: string; email: string | null };
 
+export type Tag = { id: number; name: string };
+
 export type Meeting = {
   id: number;
   title: string;
@@ -9,12 +11,14 @@ export type Meeting = {
   duration_sec: number;
   summary: string | null;
   participants: Participant[];
+  tags: Tag[];
 };
 
 export type MeetingQuery = {
   q?: string;
   sort?: string;
   participant?: string;
+  tag?: string;
   date_from?: string;
   date_to?: string;
 };

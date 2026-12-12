@@ -27,7 +27,7 @@ export default function PromoBanner() {
   if (!visible) return null;
 
   return (
-    <div className="relative flex h-10 shrink-0 items-center justify-center gap-3 bg-gradient-to-r from-[#120a33] via-[#1a0f4a] to-[#120a33] px-10 text-sm">
+    <div data-keep-dark className="relative flex h-10 shrink-0 items-center justify-center gap-3 bg-gradient-to-r from-[#120a33] via-[#1a0f4a] to-[#120a33] px-10 text-sm">
       <Bot size={18} className="text-brand-text" />
       <span className="font-semibold tracking-wide">BLACK FRIDAY</span>
       <span className="hidden h-4 w-px bg-white/20 sm:block" />

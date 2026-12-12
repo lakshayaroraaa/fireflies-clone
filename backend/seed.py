@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from database import SessionLocal, engine, Base
 import models
+from services.tags import get_or_create_tags
 
 # Wipe and recreate tables so this script can be re-run safely
 Base.metadata.drop_all(bind=engine)
@@ -19,6 +20,7 @@ PEOPLE = {
 
 MEETINGS = [
     {
+        "tags": ["Roadmap", "Planning"],
         "title": "Q4 Product Roadmap Planning",
         "days_ago": 1, "hour": 3,
         "people": ["Priya Sharma", "Rahul Verma", "Ananya Iyer", "Karan Mehta"],
@@ -45,6 +47,7 @@ MEETINGS = [
         "topics": [("Last quarter recap", 0), ("Search revamp", 3), ("Trade-offs and analytics delay", 6), ("Mobile onboarding", 8), ("Final plan", 11)],
     },
     {
+        "tags": ['Engineering', 'Standup'],
         "title": "Weekly Engineering Standup",
         "days_ago": 2, "hour": 5,
         "people": ["Karan Mehta", "Rahul Verma", "Daniel Kim"],
@@ -69,6 +72,7 @@ MEETINGS = [
         "topics": [("Login bug status", 1), ("Migration blocker", 4), ("Release freeze", 7)],
     },
     {
+        "tags": ['Sales', 'Customer'],
         "title": "Customer Discovery Call - Acme Corp",
         "days_ago": 4, "hour": 2,
         "people": ["Priya Sharma", "Sofia Rossi"],
@@ -92,6 +96,7 @@ MEETINGS = [
         "topics": [("Current process", 1), ("Missed deadline story", 3), ("Slack integration", 5), ("Pilot discussion", 8)],
     },
     {
+        "tags": ['Marketing', 'Campaign'],
         "title": "Marketing Campaign Kickoff",
         "days_ago": 6, "hour": 4,
         "people": ["Ananya Iyer", "Sofia Rossi", "Daniel Kim", "Priya Sharma"],
@@ -116,6 +121,7 @@ MEETINGS = [
         "topics": [("Campaign goal", 0), ("Video series", 1), ("Ad budget", 7), ("Webinar", 8)],
     },
     {
+        "tags": ['Design', 'Mobile'],
         "title": "Design Review: Mobile App Redesign",
         "days_ago": 9, "hour": 6,
         "people": ["Ananya Iyer", "Rahul Verma", "Karan Mehta"],
@@ -167,7 +173,19 @@ for m in MEETINGS:
     for title, idx in m["topics"]:
         meeting.topics.append(models.Topic(title=title, start_sec=idx * STEP))
 
+    meeting.tags = get_or_create_tags(db, m["tags"])
     db.add(meeting)
+    db.flush()  # assigns ids so we can attach annotations below
+
+    # a few demo annotations on the first meeting so the feature is visible out of the box
+    if m is MEETINGS[0]:
+        seg = meeting.segments
+        meeting.annotations += [
+            models.Annotation(segment_id=seg[3].id, kind="highlight", start_sec=seg[3].start_sec, end_sec=seg[3].end_sec),
+            models.Annotation(segment_id=seg[6].id, kind="soundbite", start_sec=seg[6].start_sec, end_sec=seg[6].end_sec),
+            models.Annotation(segment_id=seg[8].id, kind="comment", body="Let's pull the exact drop-off numbers before the proposal.",
+                              start_sec=seg[8].start_sec, end_sec=seg[8].end_sec),
+        ]
 
 NOTICES = [
     ("Updates", "mail", "New in Email Assistant", "Rules, custom labels, and suspicious email flagging.", "Try now", True, 140),

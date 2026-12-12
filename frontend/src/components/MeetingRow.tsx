@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Clock } from "lucide-react";
 import { formatDate, formatDuration, initials, type Meeting } from "@/lib/api";
 
-export default function MeetingRow({ meeting: m }: { meeting: Meeting }) {
+export default function MeetingRow({ meeting: m, onTag }: { meeting: Meeting; onTag?: (tag: string) => void }) {
   return (
     <Link
       href={`/meeting/${m.id}`}
@@ -24,6 +24,22 @@ export default function MeetingRow({ meeting: m }: { meeting: Meeting }) {
             </span>
           </div>
           {m.summary && <p className="mt-2 line-clamp-2 text-sm text-soft/80">{m.summary}</p>}
+          {m.tags.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {m.tags.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={(e) => {
+                    e.preventDefault(); // the whole card is a link; the chip filters instead of opening
+                    onTag?.(t.name);
+                  }}
+                  className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand-text hover:bg-brand/30"
+                >
+                  #{t.name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex shrink-0 -space-x-2">
