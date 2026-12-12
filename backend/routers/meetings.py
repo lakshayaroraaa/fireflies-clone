@@ -77,6 +77,8 @@ def update_meeting(meeting_id: int, payload: schemas.MeetingUpdate, db: Session 
         meeting.title = payload.title.strip()
     if payload.participants is not None:
         meeting.participants = get_or_create_participants(db, payload.participants)
+    if payload.date is not None:
+        meeting.date = payload.date
     if payload.tags is not None:
         meeting.tags = get_or_create_tags(db, payload.tags)
     db.commit()

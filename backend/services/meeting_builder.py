@@ -37,8 +37,9 @@ def create_meeting_from_segments(
     meeting.participants = get_or_create_participants(db, [n for n in names if n != "Unknown"])
     db.add(meeting)
     db.add(models.Notification(
-        tab="Status", icon="calendar", title="Transcript ready",
-        body=f"{meeting.title} has been processed.",
+        tab="Status", icon="calendar",
+        title="Transcript ready" if segments else "Meeting created",
+        body=f"{meeting.title} has been processed." if segments else f"{meeting.title} was added without a transcript.",
     ))
     db.commit()
     db.refresh(meeting)

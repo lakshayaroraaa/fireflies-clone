@@ -24,6 +24,7 @@ async def upload_meeting(
     file: UploadFile = File(...),
     title: Optional[str] = Form(None),
     participants: str = Form(""),
+    date: Optional[str] = Form(None),
     db: Session = Depends(get_db),
 ):
     """Create a meeting from an uploaded .txt, .vtt or .json transcript file."""
@@ -37,9 +38,16 @@ async def upload_meeting(
     if not segments:
         raise HTTPException(status_code=422, detail="No transcript lines were found in that file")
 
+    meeting_date = None
+    if date and date.strip():
+        try:
+            meeting_date = datetime.fromisoformat(date.strip())
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Date must look like 2026-12-31")
+
     names = [n.strip() for n in participants.split(",") if n.strip()]
     fallback_title = Path(file.filename or "Untitled meeting").stem.replace("_", " ").replace("-", " ").strip().title()
-    return create_meeting_from_segments(db, (title or "").strip() or fallback_title or "Untitled meeting", segments, names)
+    return create_meeting_from_segments(db, (title or "").strip() or fallback_title or "Untitled meeting", segments, names, meeting_date)
 
 
 @router.post("/{meeting_id}/summarize", response_model=schemas.MeetingDetailOut)

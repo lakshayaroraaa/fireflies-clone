@@ -86,6 +86,7 @@ class MeetingUpdate(BaseModel):
     title: Optional[str] = Field(default=None, min_length=1, max_length=200)
     participants: Optional[List[str]] = None
     tags: Optional[List[str]] = None
+    date: Optional[datetime] = None
 
 
 class AnnotationCreate(BaseModel):
