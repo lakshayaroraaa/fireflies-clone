@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { MessageSquare, ScrollText } from "lucide-react";
@@ -17,7 +17,16 @@ import {
   type ActionItem, type AnnotationKind, type MeetingDetail,
 } from "@/lib/meetingApi";
 
+// useParams() is only known when a request arrives, so the page body streams in behind a Suspense boundary.
 export default function MeetingPage() {
+  return (
+    <Suspense fallback={<main className="flex-1" />}>
+      <MeetingView />
+    </Suspense>
+  );
+}
+
+function MeetingView() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
 

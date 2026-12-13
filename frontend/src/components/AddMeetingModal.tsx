@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Upload } from "lucide-react";
 import Modal from "./Modal";
@@ -21,7 +21,12 @@ export default function AddMeetingModal({ open, onClose }: { open: boolean; onCl
   const router = useRouter();
   const { toast } = useToast();
   const [mode, setMode] = useState<Mode>("paste");
-  const [date, setDate] = useState(todayISO());
+  // Start empty and fill in "today" when the modal opens: reading the clock while rendering would freeze
+  // the build date into the pre-built page.
+  const [date, setDate] = useState("");
+  useEffect(() => {
+    if (open) setDate((d) => d || todayISO());
+  }, [open]);
   const [title, setTitle] = useState("");
   const [people, setPeople] = useState("");
   const [text, setText] = useState("");
@@ -32,7 +37,7 @@ export default function AddMeetingModal({ open, onClose }: { open: boolean; onCl
   const fileInput = useRef<HTMLInputElement>(null);
 
   const reset = () => {
-    setTitle(""); setPeople(""); setText(""); setFile(null); setError(""); setBusy(false); setMode("paste"); setDate(todayISO());
+    setTitle(""); setPeople(""); setText(""); setFile(null); setError(""); setBusy(false); setMode("paste"); setDate("");
   };
   const close = () => {
     onClose();

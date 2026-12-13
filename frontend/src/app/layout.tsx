@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="flex h-screen flex-col overflow-hidden">
             <PromoBanner />
             <div className="flex min-h-0 flex-1">
-              <IconRail />
+              {/* usePathname() inside IconRail is only known at request time, so it streams in behind a placeholder of the same width */}
+              <Suspense fallback={<div className="hidden w-[60px] shrink-0 border-r border-line bg-app md:block" />}>
+                <IconRail />
+              </Suspense>
               {children}
             </div>
           </div>
