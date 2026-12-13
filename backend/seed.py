@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from clock import utcnow
 from database import SessionLocal, engine, Base
 import models
 from services.tags import get_or_create_tags
@@ -159,7 +160,7 @@ def seed(reset: bool = True) -> None:
     people = {n: models.Participant(name=n, email=e) for n, e in PEOPLE.items()}
     db.add_all(people.values())
 
-    now = datetime.utcnow()
+    now = utcnow()
     for m in MEETINGS:
         meeting = models.Meeting(
             title=m["title"],

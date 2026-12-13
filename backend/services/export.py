@@ -1,6 +1,6 @@
 """Turn a meeting into a downloadable Markdown, plain-text or PDF document."""
+from clock import utcnow
 import re
-from datetime import datetime
 
 import models
 
@@ -124,4 +124,4 @@ def build_pdf(m: models.Meeting) -> bytes:
 
 
 def exported_at() -> str:
-    return datetime.utcnow().strftime("%Y-%m-%d")
+    return utcnow().strftime("%Y-%m-%d")

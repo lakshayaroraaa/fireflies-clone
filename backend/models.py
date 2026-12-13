@@ -1,4 +1,4 @@
-from datetime import datetime
+from clock import utcnow
 from sqlalchemy import (
     Column, Integer, String, Text, Float, Boolean, DateTime, ForeignKey, Table
 )
@@ -28,11 +28,11 @@ class Meeting(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(200), nullable=False, index=True)
-    date = Column(DateTime, default=datetime.utcnow, index=True)
+    date = Column(DateTime, default=utcnow, index=True)
     duration_sec = Column(Integer, default=0)
     media_url = Column(String(500), nullable=True)
     summary = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     participants = relationship("Participant", secondary=meeting_participants, back_populates="meetings")
     segments = relationship("TranscriptSegment", back_populates="meeting",
@@ -102,7 +102,7 @@ class Notification(Base):
     body = Column(String(500), nullable=False)
     action = Column(String(50), nullable=True)                    # label of the button, if any
     unread = Column(Boolean, default=True, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=utcnow, index=True)
 
 
 class Tag(Base):
@@ -126,6 +126,6 @@ class Annotation(Base):
     author = Column(String(100), nullable=False, default="Lakshay")
     start_sec = Column(Float, nullable=False)          # copied from the line, so a soundbite is a clip range
     end_sec = Column(Float, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
 
     meeting = relationship("Meeting", back_populates="annotations")

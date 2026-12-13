@@ -1,4 +1,5 @@
 """Generate meeting notes (summary, action items, topics, tags) from a transcript.
+from clock import utcnow
 
 Real LLM summaries are optional for this project, so this uses explainable heuristics instead:
   * summary      - an opening line built from who spoke and the main topics, plus the two
@@ -316,7 +317,7 @@ def _summary(segments: List[dict], topics: List[dict], exclude: set) -> str:
 
 def generate_notes(segments: List[dict], today: Optional[datetime] = None) -> dict:
     """Returns {"summary", "action_items": [{text, assignee, due_date}], "topics": [{title, start_sec}], "tags": [str]}."""
-    today = today or datetime.utcnow()
+    today = today or utcnow()
     exclude = _name_words(segments)
     topics = _topics(segments, exclude)
     return {

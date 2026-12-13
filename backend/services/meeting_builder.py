@@ -1,4 +1,5 @@
 from datetime import datetime
+from clock import utcnow
 from typing import List, Optional
 
 from sqlalchemy.orm import Session
@@ -17,7 +18,7 @@ def create_meeting_from_segments(
     date: Optional[datetime] = None,
 ) -> models.Meeting:
     """Single place that builds a meeting: transcript, generated notes, people, notification."""
-    meeting = models.Meeting(title=title.strip(), date=date or datetime.utcnow())
+    meeting = models.Meeting(title=title.strip(), date=date or utcnow())
     names = list(participants)
 
     for seg in segments:
