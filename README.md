@@ -4,9 +4,9 @@ A full-stack clone of [Fireflies.ai](https://fireflies.ai): a meetings library, 
 
 | | |
 |---|---|
-| **Live demo** | _add your Vercel URL here_ |
-| **API (Swagger docs)** | _add your Render URL here_`/docs` |
-| **Repository** | _add your GitHub URL here_ |
+| **Live demo** | https://fireflies-clone-psi-lime.vercel.app |
+| **API (Swagger docs)** | https://fireflies-clone-ogeh.onrender.com/docs |
+| **Repository** | https://github.com/lakshayaroraaa/fireflies-clone |
 
 > The hosted backend runs on a free tier with an ephemeral database: it can take about a minute to wake up, and meetings you add are reset when it restarts. See [Assumptions and limitations](#assumptions-and-limitations).
 
@@ -17,6 +17,7 @@ A full-stack clone of [Fireflies.ai](https://fireflies.ai): a meetings library, 
 ### Core
 | Area | What it does |
 |---|---|
+| **Home** | Greeting, stats (meetings, hours recorded, open and overdue action items), recent meetings and a cross-meeting to-do list where you can tick items off. |
 | **Meetings library** | List with title, date, duration, participants and summary snippet. Search by title / participant / tag, filter by participant and date range, sort newest or oldest. Top bar with profile, settings, notifications and a Capture menu. |
 | **Meeting detail** | Interactive transcript with speaker labels and timestamps. Player with seek bar, play / pause, speed and ±10s skip. Click a line to seek, and the transcript follows the player. In-transcript search with highlighted matches and next / previous. Speaker talk-time panel that filters the transcript. |
 | **AI notes** | Summary, action items (with owner and due date) and chapters / topics. Generated automatically for every new transcript, and can be regenerated. |
@@ -84,7 +85,7 @@ backend/
   services/            transcript (parsers), summary (notes generator), meeting_builder,
                        participants, tags, export, ask
 frontend/src/
-  app/                 page.tsx (library), meeting/[id]/page.tsx (detail), layout, globals.css
+  app/                 page.tsx (Home), meetings/page.tsx (library), meeting/[id]/page.tsx (detail), layout, globals.css
   components/          shell (IconRail, Topbar, modals, toasts), library, meeting/ (player,
                        transcript, summary, action items), AskChat, GlobalSearch, SettingsModal
   lib/                 API client, types and helpers
@@ -186,6 +187,7 @@ Interactive documentation: `/docs` (Swagger UI).
 | GET | `/meetings/{id}/transcript?q=` | Transcript lines matching a query. |
 | POST | `/meetings/{id}/summarize` | Regenerate summary and topics (existing action items are kept). |
 | GET | `/meetings/{id}/export?format=pdf\|md\|txt` | Download the meeting. |
+| GET | `/action-items?done=&limit=` | Action items from every meeting, with the meeting title (used by Home). |
 | POST | `/meetings/{id}/action-items` | Add an action item. |
 | PATCH / DELETE | `/action-items/{id}` | Edit (`text`, `assignee`, `due_date`, `done`) or delete. |
 | POST | `/meetings/{id}/annotations` | Highlight, comment on or clip a transcript line. |
