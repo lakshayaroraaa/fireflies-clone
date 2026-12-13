@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { FileText, ListChecks, ListTree, Star } from "lucide-react";
 import { speakerColor } from "@/lib/time";
 import type { Segment } from "@/lib/meetingApi";
@@ -20,6 +21,31 @@ export default function InsightsRail({
   speakerFilter: string | null;
   onSpeaker: (name: string | null) => void;
 }) {
+  // Index highlighting ("scrollspy"): the active section is the last one whose top edge has scrolled
+  // above a line near the top of the page. A capture listener catches scrolling in any container.
+  const [activeId, setActiveId] = useState("overview");
+  useEffect(() => {
+    const update = (e?: Event) => {
+      let current = INDEX[0].id;
+      let last = current;
+      for (const { id } of INDEX) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        last = id;
+        if (el.getBoundingClientRect().top <= 200) current = id;
+      }
+      // At the very bottom the last section can never reach the top line, so it takes over.
+      const t = e?.target;
+      if (t instanceof HTMLElement && t.scrollHeight > t.clientHeight && t.scrollTop + t.clientHeight >= t.scrollHeight - 4) {
+        current = last;
+      }
+      setActiveId(current);
+    };
+    update();
+    document.addEventListener("scroll", update, true);
+    return () => document.removeEventListener("scroll", update, true);
+  }, []);
+
   // talk time per speaker, in seconds
   const talk = new Map<string, number>();
   segments.forEach((s) => talk.set(s.speaker, (talk.get(s.speaker) ?? 0) + (s.end_sec - s.start_sec)));
@@ -35,9 +61,11 @@ export default function InsightsRail({
             <li key={id}>
               <button
                 onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-soft hover:bg-raised"
+                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition ${
+                  activeId === id ? "bg-raised text-white" : "text-soft hover:bg-raised"
+                }`}
               >
-                <Icon size={15} className="text-muted" /> {label}
+                <Icon size={15} className={activeId === id ? "text-brand-text" : "text-muted"} /> {label}
               </button>
             </li>
           ))}
