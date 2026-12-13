@@ -206,6 +206,7 @@ def _imperative(rest: str) -> str:
     """'ping the infra team right after this call.' -> 'Ping the infra team right after this call'."""
     rest = re.sub(r"\s+by then\b", "", rest, flags=re.IGNORECASE)
     rest = re.sub(r"^(?:definitely|also|just|go ahead and)\s+", "", rest, flags=re.IGNORECASE)
+    rest = re.split(r",\s+(?:that|which|so)\b", rest, maxsplit=1)[0]  # drop trailing commentary
     rest = rest.strip(" ,.;!?")
     return rest[:1].upper() + rest[1:]
 
@@ -227,7 +228,8 @@ def _action_items(segments: List[dict], today: datetime) -> List[dict]:
             own = SELF_RE.search(sentence)
             need = NEED_RE.search(sentence)
 
-            if ask and raw.rstrip().endswith("?") or (ask and sentence.lower().startswith("please")):
+            # a request is a question ("can you ...?") or a "please ..." instruction, even after a name ("Sana, please ...")
+            if ask and (raw.rstrip().endswith("?") or ask.group(0).lower().startswith("please")):
                 # a request: owner is the person addressed ("Ananya, can you ...") or whoever answers next
                 text = _imperative(ask.group("rest"))
                 text = re.split(r",? and (?:i'll|i will|i can)\b", text, flags=re.IGNORECASE)[0]
@@ -252,7 +254,12 @@ def _action_items(segments: List[dict], today: datetime) -> List[dict]:
                 continue  # "Handle that on Thursday" means nothing without the earlier context
 
             key = set(_terms(text, set()))
-            if any(key and len(key & other) / len(key | other) > 0.6 for other in seen):
+            # near-duplicate: mostly the same words, or one item is contained in the other
+            if any(
+                key and (len(key & other) / len(key | other) > 0.6
+                         or (min(len(key), len(other)) >= 3 and len(key & other) / min(len(key), len(other)) >= 0.8))
+                for other in seen
+            ):
                 continue  # near-duplicate of an item we already have
             seen.append(key)
             items.append({
