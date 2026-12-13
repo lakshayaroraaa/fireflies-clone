@@ -32,6 +32,11 @@ class ActionItemOut(ORMModel):
     done: bool
 
 
+class ActionItemWithMeeting(ActionItemOut):
+    """Used by the Home page, which lists tasks from every meeting."""
+    meeting_title: str
+
+
 class TopicOut(ORMModel):
     id: int
     title: str

@@ -13,8 +13,8 @@ import SettingsModal from "./SettingsModal";
 type Item = { label: string; icon: LucideIcon; href?: string };
 
 const TOP: Item[] = [
-  { label: "Home", icon: Home },
-  { label: "Meetings", icon: Video, href: "/" },
+  { label: "Home", icon: Home, href: "/" },
+  { label: "Meetings", icon: Video, href: "/meetings" },
   { label: "Fred Bots", icon: Bot },
   { label: "Scheduler", icon: CalendarDays },
   { label: "AI Apps", icon: Sparkles },
@@ -54,7 +54,8 @@ function RailButton({ item, active, onClick }: { item: Item; active?: boolean; o
 
 export default function IconRail() {
   const pathname = usePathname();
-  const meetingsActive = pathname === "/" || pathname.startsWith("/meeting");
+  const meetingsActive = pathname.startsWith("/meeting"); // covers /meetings and /meeting/[id]
+  const homeActive = pathname === "/";
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -70,7 +71,7 @@ export default function IconRail() {
 
       <div className="flex flex-col gap-1.5">
         {TOP.map((i) => (
-          <RailButton key={i.label} item={i} active={i.label === "Meetings" && meetingsActive} />
+          <RailButton key={i.label} item={i} active={(i.label === "Meetings" && meetingsActive) || (i.label === "Home" && homeActive)} />
         ))}
       </div>
 

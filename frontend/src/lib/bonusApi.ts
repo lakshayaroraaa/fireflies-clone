@@ -47,3 +47,21 @@ export async function askFred(question: string, meetingId?: number): Promise<Ask
   if (!res.ok) throw new Error("Ask Fred could not answer right now");
   return res.json();
 }
+
+/** Action items from every meeting (used by the Home page). */
+export type OpenActionItem = {
+  id: number;
+  meeting_id: number;
+  meeting_title: string;
+  text: string;
+  assignee: string | null;
+  due_date: string | null;
+  done: boolean;
+};
+
+export async function fetchActionItems(done?: boolean): Promise<OpenActionItem[]> {
+  const qs = done === undefined ? "" : `?done=${done}`;
+  const res = await fetch(`${API_URL}/action-items${qs}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("Failed to load action items");
+  return res.json();
+}

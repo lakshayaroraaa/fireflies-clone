@@ -126,7 +126,7 @@ function MeetingView() {
             <div>
               <p className="text-lg font-medium">Meeting not found</p>
               <p className="mt-1 text-sm text-muted">It may have been deleted.</p>
-              <Link href="/" className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium hover:bg-brand-hover">
+              <Link href="/meetings" className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium hover:bg-brand-hover">
                 Back to meetings
               </Link>
             </div>

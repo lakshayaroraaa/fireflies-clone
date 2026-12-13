@@ -81,7 +81,7 @@ export default function MeetingHeader({
     try {
       await deleteMeeting(meeting.id);
       toast("Meeting deleted");
-      router.push("/");
+      router.push("/meetings");
     } catch {
       toast("Could not delete the meeting");
       setBusy(false);
@@ -93,7 +93,7 @@ export default function MeetingHeader({
 
   return (
     <div>
-      <button onClick={() => router.push("/")} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-white">
+      <button onClick={() => router.push("/meetings")} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-white">
         <ArrowLeft size={15} /> All meetings
       </button>
 
@@ -116,7 +116,7 @@ export default function MeetingHeader({
               {meeting.tags.map((t) => (
                 <Link
                   key={t.id}
-                  href={`/?tag=${encodeURIComponent(t.name)}`}
+                  href={`/meetings?tag=${encodeURIComponent(t.name)}`}
                   className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand-text hover:bg-brand/30"
                 >
                   #{t.name}
