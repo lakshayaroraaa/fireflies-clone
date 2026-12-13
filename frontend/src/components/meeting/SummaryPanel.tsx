@@ -113,7 +113,12 @@ export default function SummaryPanel({
       </Section>
 
       <Section id="actions" title="Action items">
-        <ActionItems meetingId={meeting.id} items={meeting.action_items} onChange={onActionItems} />
+        <ActionItems
+          meetingId={meeting.id}
+          items={meeting.action_items}
+          people={meeting.participants.map((p) => p.name)}
+          onChange={onActionItems}
+        />
       </Section>
     </div>
   );

@@ -25,6 +25,7 @@ export default function MeetingHeader({
   const [title, setTitle] = useState(meeting.title);
   const [people, setPeople] = useState(meeting.participants.map((p) => p.name).join(", "));
   const [tags, setTags] = useState(meeting.tags.map((t) => t.name).join(", "));
+  const [dateStr, setDateStr] = useState(meeting.date.slice(0, 10));
   const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -53,6 +54,7 @@ export default function MeetingHeader({
     setTitle(meeting.title);
     setPeople(meeting.participants.map((p) => p.name).join(", "));
     setTags(meeting.tags.map((t) => t.name).join(", "));
+    setDateStr(meeting.date.slice(0, 10));
     setMenu(false);
     setEditing(true);
   };
@@ -64,7 +66,7 @@ export default function MeetingHeader({
     try {
       const names = people.split(",").map((n) => n.trim()).filter(Boolean);
       const tagNames = tags.split(",").map((n) => n.trim()).filter(Boolean);
-      onUpdated(await updateMeeting(meeting.id, { title: title.trim(), participants: names, tags: tagNames }));
+      onUpdated(await updateMeeting(meeting.id, { title: title.trim(), participants: names, tags: tagNames, ...(dateStr && dateStr !== meeting.date.slice(0, 10) ? { date: `${dateStr}T09:00:00` } : {}) }));
       setEditing(false);
       toast("Meeting updated");
     } catch {
@@ -181,6 +183,10 @@ export default function MeetingHeader({
           <label className="mt-4 block text-xs text-muted">
             Participants (comma separated)
             <input value={people} onChange={(e) => setPeople(e.target.value)} placeholder="Priya Sharma, Rahul Verma" className={input} />
+          </label>
+          <label className="mt-4 block text-xs text-muted">
+            Meeting date
+            <input type="date" value={dateStr} onChange={(e) => setDateStr(e.target.value)} className={input} />
           </label>
           <label className="mt-4 block text-xs text-muted">
             Tags (comma separated)

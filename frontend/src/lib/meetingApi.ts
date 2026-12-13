@@ -53,15 +53,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const fetchMeeting = (id: number) => request<MeetingDetail>(`/meetings/${id}`);
 
-export const updateMeeting = (id: number, body: { title?: string; participants?: string[]; tags?: string[] }) =>
+export const updateMeeting = (id: number, body: { title?: string; participants?: string[]; tags?: string[]; date?: string }) =>
   request<MeetingDetail>(`/meetings/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const deleteMeeting = (id: number) => request<void>(`/meetings/${id}`, { method: "DELETE" });
 
-export const createActionItem = (meetingId: number, body: { text: string; assignee?: string }) =>
+export const createActionItem = (meetingId: number, body: { text: string; assignee?: string | null; due_date?: string | null }) =>
   request<ActionItem>(`/meetings/${meetingId}/action-items`, { method: "POST", body: JSON.stringify(body) });
 
-export const updateActionItem = (id: number, body: Partial<Pick<ActionItem, "text" | "assignee" | "done">>) =>
+export const updateActionItem = (id: number, body: Partial<Pick<ActionItem, "text" | "assignee" | "due_date" | "done">>) =>
   request<ActionItem>(`/action-items/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const deleteActionItem = (id: number) => request<void>(`/action-items/${id}`, { method: "DELETE" });

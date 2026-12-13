@@ -19,3 +19,16 @@ export function speakerColor(name: string): string {
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
   return SPEAKER_COLORS[Math.abs(hash) % SPEAKER_COLORS.length];
 }
+
+/** Local calendar day as "YYYY-MM-DD". */
+export function todayISO(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** "2026-12-18T17:00:00" -> "18 Dec". Only the calendar day matters for due dates, so no timezone maths. */
+export function formatDay(iso: string): string {
+  return new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+export const isOverdue = (iso: string) => iso.slice(0, 10) < todayISO();

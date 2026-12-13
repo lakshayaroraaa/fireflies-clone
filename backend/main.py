@@ -1,13 +1,19 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+import os
+
 import models
 from database import engine, Base
-import os
 
 from routers import meetings, action_items, ingest, notifications, annotations, tags, search, export, ask
 
 Base.metadata.create_all(bind=engine)
+
+# A fresh hosted database starts empty, so load the demo meetings once. Set SEED_ON_START=false to skip.
+if os.getenv("SEED_ON_START", "true").lower() != "false":
+    from seed import seed_if_empty
+    seed_if_empty()
 
 # Comma separated list. Add your deployed frontend URL here (env var CORS_ORIGINS) in production.
 ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()]

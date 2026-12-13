@@ -60,3 +60,7 @@ body {
 :root[data-theme="light"] .border-emerald-800 { border-color: #86efac; }
 :root[data-theme="light"] [data-keep-dark] .text-soft,
 :root[data-theme="light"] [data-keep-dark] .text-muted { color: #c9c9d1; }
+
+/* native date pickers follow the theme */
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }

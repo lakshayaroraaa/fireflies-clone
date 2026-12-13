@@ -7,7 +7,7 @@ export type Filters = { sort: string; participant: string; date_from: string; da
 export const EMPTY_FILTERS: Filters = { sort: "newest", participant: "", date_from: "", date_to: "" };
 
 const field =
-  "w-full rounded-lg border border-line bg-app px-3 py-2 text-sm outline-none focus:border-brand [color-scheme:dark]";
+  "w-full rounded-lg border border-line bg-app px-3 py-2 text-sm outline-none focus:border-brand";
 
 export default function MeetingFilters({
   value,

@@ -3,10 +3,6 @@ from database import SessionLocal, engine, Base
 import models
 from services.tags import get_or_create_tags
 
-# Wipe and recreate tables so this script can be re-run safely
-Base.metadata.drop_all(bind=engine)
-Base.metadata.create_all(bind=engine)
-
 STEP = 48  # seconds between transcript lines (demo timing)
 
 PEOPLE = {
@@ -147,57 +143,80 @@ MEETINGS = [
     },
 ]
 
-db = SessionLocal()
 
-people = {n: models.Participant(name=n, email=e) for n, e in PEOPLE.items()}
-db.add_all(people.values())
+def seed(reset: bool = True) -> None:
+    """Fill the database with demo data.
 
-now = datetime.utcnow()
-for m in MEETINGS:
-    meeting = models.Meeting(
-        title=m["title"],
-        date=now - timedelta(days=m["days_ago"], hours=m["hour"]),
-        duration_sec=len(m["lines"]) * STEP + 30,
-        summary=m["summary"],
-    )
-    meeting.participants = [people[n] for n in m["people"]]
+    reset=True wipes every table first (what `python seed.py` does).
+    reset=False is used on server start-up and only runs if there are no meetings yet.
+    """
+    if reset:
+        Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
 
-    for i, (speaker, text) in enumerate(m["lines"]):
-        meeting.segments.append(models.TranscriptSegment(
-            speaker=speaker, start_sec=i * STEP, end_sec=i * STEP + STEP - 8, text=text))
+    db = SessionLocal()
 
-    for text, assignee, done, due in m["actions"]:
-        meeting.action_items.append(models.ActionItem(
-            text=text, assignee=assignee, done=done, due_date=now + timedelta(days=due)))
+    people = {n: models.Participant(name=n, email=e) for n, e in PEOPLE.items()}
+    db.add_all(people.values())
 
-    for title, idx in m["topics"]:
-        meeting.topics.append(models.Topic(title=title, start_sec=idx * STEP))
+    now = datetime.utcnow()
+    for m in MEETINGS:
+        meeting = models.Meeting(
+            title=m["title"],
+            date=now - timedelta(days=m["days_ago"], hours=m["hour"]),
+            duration_sec=len(m["lines"]) * STEP + 30,
+            summary=m["summary"],
+        )
+        meeting.participants = [people[n] for n in m["people"]]
 
-    meeting.tags = get_or_create_tags(db, m["tags"])
-    db.add(meeting)
-    db.flush()  # assigns ids so we can attach annotations below
+        for i, (speaker, text) in enumerate(m["lines"]):
+            meeting.segments.append(models.TranscriptSegment(
+                speaker=speaker, start_sec=i * STEP, end_sec=i * STEP + STEP - 8, text=text))
 
-    # a few demo annotations on the first meeting so the feature is visible out of the box
-    if m is MEETINGS[0]:
-        seg = meeting.segments
-        meeting.annotations += [
-            models.Annotation(segment_id=seg[3].id, kind="highlight", start_sec=seg[3].start_sec, end_sec=seg[3].end_sec),
-            models.Annotation(segment_id=seg[6].id, kind="soundbite", start_sec=seg[6].start_sec, end_sec=seg[6].end_sec),
-            models.Annotation(segment_id=seg[8].id, kind="comment", body="Let's pull the exact drop-off numbers before the proposal.",
-                              start_sec=seg[8].start_sec, end_sec=seg[8].end_sec),
-        ]
+        for text, assignee, done, due in m["actions"]:
+            meeting.action_items.append(models.ActionItem(
+                text=text, assignee=assignee, done=done, due_date=now + timedelta(days=due)))
 
-NOTICES = [
-    ("Updates", "mail", "New in Email Assistant", "Rules, custom labels, and suspicious email flagging.", "Try now", True, 140),
-    ("Updates", "video", "Meet FredBots: live webinar Dec 10", "Give Fred a job he can keep doing. See one built live at 4 PM UTC.", "Save Your Spot", True, 150),
-    ("Status", "calendar", "Transcript ready", "Q4 Product Roadmap Planning has been processed.", None, False, 1500),
-]
-for tab, icon, title, body, action, unread, mins_ago in NOTICES:
-    db.add(models.Notification(
-        tab=tab, icon=icon, title=title, body=body, action=action, unread=unread,
-        created_at=now - timedelta(minutes=mins_ago),
-    ))
+        for title, idx in m["topics"]:
+            meeting.topics.append(models.Topic(title=title, start_sec=idx * STEP))
 
-db.commit()
-db.close()
-print(f"Seeded {len(MEETINGS)} meetings and {len(PEOPLE)} participants.")
+        meeting.tags = get_or_create_tags(db, m["tags"])
+        db.add(meeting)
+        db.flush()  # assigns ids so we can attach annotations below
+
+        # a few demo annotations on the first meeting so the feature is visible out of the box
+        if m is MEETINGS[0]:
+            seg = meeting.segments
+            meeting.annotations += [
+                models.Annotation(segment_id=seg[3].id, kind="highlight", start_sec=seg[3].start_sec, end_sec=seg[3].end_sec),
+                models.Annotation(segment_id=seg[6].id, kind="soundbite", start_sec=seg[6].start_sec, end_sec=seg[6].end_sec),
+                models.Annotation(segment_id=seg[8].id, kind="comment", body="Let's pull the exact drop-off numbers before the proposal.",
+                                  start_sec=seg[8].start_sec, end_sec=seg[8].end_sec),
+            ]
+
+    NOTICES = [
+        ("Updates", "mail", "New in Email Assistant", "Rules, custom labels, and suspicious email flagging.", "Try now", True, 140),
+        ("Updates", "video", "Meet FredBots: live webinar Dec 10", "Give Fred a job he can keep doing. See one built live at 4 PM UTC.", "Save Your Spot", True, 150),
+        ("Status", "calendar", "Transcript ready", "Q4 Product Roadmap Planning has been processed.", None, False, 1500),
+    ]
+    for tab, icon, title, body, action, unread, mins_ago in NOTICES:
+        db.add(models.Notification(
+            tab=tab, icon=icon, title=title, body=body, action=action, unread=unread,
+            created_at=now - timedelta(minutes=mins_ago),
+        ))
+
+    db.commit()
+    db.close()
+    print(f"Seeded {len(MEETINGS)} meetings and {len(PEOPLE)} participants.")
+
+
+def seed_if_empty() -> None:
+    """Hosted servers (e.g. Render's free tier) start with an empty SQLite file, so fill it once."""
+    with SessionLocal() as db:
+        has_data = db.query(models.Meeting).first() is not None
+    if not has_data:
+        seed(reset=False)
+
+
+if __name__ == "__main__":
+    seed(reset=True)

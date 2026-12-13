@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { FileText, Upload } from "lucide-react";
 import Modal from "./Modal";
 import { useToast } from "./Toast";
+import { todayISO } from "@/lib/time";
 import { createMeetingFromText, uploadMeetingFile } from "@/lib/ingestApi";
 
-type Mode = "paste" | "file";
+type Mode = "form" | "paste" | "file";
 
 const EXAMPLE = `Priya: Welcome everyone, let's review the launch plan.
 Rahul: I'll finish the API changes by Friday.
@@ -20,6 +21,7 @@ export default function AddMeetingModal({ open, onClose }: { open: boolean; onCl
   const router = useRouter();
   const { toast } = useToast();
   const [mode, setMode] = useState<Mode>("paste");
+  const [date, setDate] = useState(todayISO());
   const [title, setTitle] = useState("");
   const [people, setPeople] = useState("");
   const [text, setText] = useState("");
@@ -30,7 +32,7 @@ export default function AddMeetingModal({ open, onClose }: { open: boolean; onCl
   const fileInput = useRef<HTMLInputElement>(null);
 
   const reset = () => {
-    setTitle(""); setPeople(""); setText(""); setFile(null); setError(""); setBusy(false); setMode("paste");
+    setTitle(""); setPeople(""); setText(""); setFile(null); setError(""); setBusy(false); setMode("paste"); setDate(todayISO());
   };
   const close = () => {
     onClose();
@@ -44,7 +46,7 @@ export default function AddMeetingModal({ open, onClose }: { open: boolean; onCl
     setFile(f);
   };
 
-  const canSubmit = mode === "paste" ? title.trim() && text.trim() : !!file;
+  const canSubmit = mode === "paste" ? title.trim() && text.trim() : mode === "form" ? !!title.trim() : !!file;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,14 +54,17 @@ export default function AddMeetingModal({ open, onClose }: { open: boolean; onCl
     setBusy(true);
     setError("");
     try {
+      const when = date ? `${date}T09:00:00` : undefined; // date only; 9am keeps it on the same day everywhere
+      const names = people.split(",").map((n) => n.trim()).filter(Boolean);
       const meeting =
-        mode === "paste"
-          ? await createMeetingFromText({
+        mode === "file"
+          ? await uploadMeetingFile(file!, title.trim(), people, when)
+          : await createMeetingFromText({
               title: title.trim(),
-              participants: people.split(",").map((n) => n.trim()).filter(Boolean),
-              transcript: text,
-            })
-          : await uploadMeetingFile(file!, title.trim(), people);
+              participants: names,
+              transcript: mode === "paste" ? text : undefined,
+              date: when,
+            });
       toast("Meeting created");
       close();
       router.push(`/meeting/${meeting.id}`);
@@ -77,10 +82,11 @@ export default function AddMeetingModal({ open, onClose }: { open: boolean; onCl
       <form onSubmit={submit}>
         <h2 className="text-xl font-semibold">Add a meeting</h2>
         <p className="mt-1 text-sm text-muted">
-          Audio transcription isn&apos;t part of this demo, so add a transcript and Fred will write the notes.
+          Audio transcription isn&apos;t part of this demo. Add a transcript and Fred writes the notes, or just save the details.
         </p>
 
         <div className="mt-5 flex gap-1 rounded-lg bg-app p-1">
+          <button type="button" className={tab("form")} onClick={() => setMode("form")}>Details only</button>
           <button type="button" className={tab("paste")} onClick={() => setMode("paste")}>Paste transcript</button>
           <button type="button" className={tab("file")} onClick={() => setMode("file")}>Upload file</button>
         </div>
@@ -95,7 +101,16 @@ export default function AddMeetingModal({ open, onClose }: { open: boolean; onCl
           <input value={people} onChange={(e) => setPeople(e.target.value)} placeholder="Priya Sharma, Rahul Verma" className={field} />
         </label>
 
-        {mode === "paste" ? (
+        <label className="mt-4 block text-xs text-muted">
+          Meeting date
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${field}`} />
+        </label>
+
+        {mode === "form" ? (
+          <p className="mt-4 rounded-lg border border-line bg-app px-3 py-2.5 text-sm text-muted">
+            This creates an empty meeting. You can add action items to it right away.
+          </p>
+        ) : mode === "paste" ? (
           <label className="mt-4 block text-xs text-muted">
             Transcript (one &ldquo;Speaker: words&rdquo; per line)
             <textarea

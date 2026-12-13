@@ -1,12 +1,20 @@
 import Link from "next/link";
-import { CalendarDays, Clock } from "lucide-react";
+import { CalendarDays, Clock, Trash2 } from "lucide-react";
 import { formatDate, formatDuration, initials, type Meeting } from "@/lib/api";
 
-export default function MeetingRow({ meeting: m, onTag }: { meeting: Meeting; onTag?: (tag: string) => void }) {
+export default function MeetingRow({
+  meeting: m,
+  onTag,
+  onDelete,
+}: {
+  meeting: Meeting;
+  onTag?: (tag: string) => void;
+  onDelete?: (m: Meeting) => void;
+}) {
   return (
     <Link
       href={`/meeting/${m.id}`}
-      className="block rounded-xl border border-line bg-panel p-4 transition hover:border-brand/60 hover:bg-raised"
+      className="group relative block rounded-xl border border-line bg-panel p-4 transition hover:border-brand/60 hover:bg-raised"
     >
       <div className="flex items-start gap-4">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-raised text-sm font-semibold text-brand-text">
@@ -41,6 +49,20 @@ export default function MeetingRow({ meeting: m, onTag }: { meeting: Meeting; on
             </div>
           )}
         </div>
+
+        {onDelete && (
+          <button
+            aria-label="Delete meeting"
+            title="Delete meeting"
+            onClick={(e) => {
+              e.preventDefault(); // the card is a link; this button only asks to delete
+              onDelete(m);
+            }}
+            className="absolute bottom-3 right-3 rounded-md p-1.5 text-muted opacity-0 transition hover:bg-line hover:text-red-400 focus:opacity-100 group-hover:opacity-100"
+          >
+            <Trash2 size={15} />
+          </button>
+        )}
 
         <div className="flex shrink-0 -space-x-2">
           {m.participants.slice(0, 4).map((p) => (

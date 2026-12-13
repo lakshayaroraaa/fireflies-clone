@@ -34,6 +34,7 @@ export async function fetchMeetings(params: MeetingQuery): Promise<Meeting[]> {
 }
 
 export function formatDuration(sec: number): string {
+  if (sec <= 0) return "No recording"; // meetings created from the form have no transcript yet
   const mins = Math.max(1, Math.round(sec / 60));
   if (mins < 60) return `${mins} min`;
   return `${Math.floor(mins / 60)}h ${mins % 60}m`;

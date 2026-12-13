@@ -8,6 +8,9 @@ import AskFredPanel from "@/components/AskFredPanel";
 import MeetingRow from "@/components/MeetingRow";
 import MeetingFilters, { EMPTY_FILTERS, type Filters } from "@/components/MeetingFilters";
 import { fetchMeetings, type Meeting } from "@/lib/api";
+import { deleteMeeting } from "@/lib/meetingApi";
+import Modal from "@/components/Modal";
+import { useToast } from "@/components/Toast";
 import { fetchTags, type TagCount } from "@/lib/bonusApi";
 
 type Tab = "hosted" | "shared";
@@ -20,6 +23,9 @@ export default function MeetingsPage() {
   const [tag, setTag] = useState("");
   const [allTags, setAllTags] = useState<TagCount[]>([]);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [toDelete, setToDelete] = useState<Meeting | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,6 +50,22 @@ export default function MeetingsPage() {
     }, 300);
     return () => clearTimeout(timer);
   }, [query, filters, tag]);
+
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    setDeleting(true);
+    try {
+      await deleteMeeting(toDelete.id);
+      setMeetings((list) => list.filter((m) => m.id !== toDelete.id));
+      fetchTags().then(setAllTags).catch(() => {}); // a tag may no longer be used by any meeting
+      toast("Meeting deleted");
+      setToDelete(null);
+    } catch {
+      toast("Could not delete the meeting");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   // All seeded meetings belong to the default user, so "Shared with me" is empty.
   const visible = tab === "hosted" ? meetings : [];
@@ -116,13 +138,26 @@ export default function MeetingsPage() {
               )}
               {loading && !error && visible.length === 0 && <p className="text-sm text-muted">Loading meetings...</p>}
               {!loading && !error && visible.length === 0 && <EmptyState searching={!!query || !!tag || tab === "shared"} />}
-              {!error && visible.map((m) => <MeetingRow key={m.id} meeting={m} onTag={setTag} />)}
+              {!error && visible.map((m) => <MeetingRow key={m.id} meeting={m} onTag={setTag} onDelete={setToDelete} />)}
             </div>
           </section>
 
           <AskFredPanel channelLabel={channelLabel} />
         </div>
       </div>
+
+      <Modal open={!!toDelete} onClose={() => setToDelete(null)}>
+        <h2 className="text-xl font-semibold">Delete this meeting?</h2>
+        <p className="mt-2 text-sm text-muted">
+          &ldquo;{toDelete?.title}&rdquo; with its transcript, summary and action items will be permanently removed.
+        </p>
+        <div className="mt-6 flex justify-end gap-2">
+          <button onClick={() => setToDelete(null)} className="rounded-lg px-4 py-2 text-sm text-soft hover:bg-raised">Cancel</button>
+          <button onClick={confirmDelete} disabled={deleting} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50">
+            Delete
+          </button>
+        </div>
+      </Modal>
     </>
   );
 }

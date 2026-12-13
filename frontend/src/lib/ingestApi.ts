@@ -14,7 +14,8 @@ async function failure(res: Response): Promise<Error> {
 export async function createMeetingFromText(body: {
   title: string;
   participants: string[];
-  transcript: string;
+  transcript?: string;
+  date?: string;
 }): Promise<MeetingDetail> {
   const res = await fetch(`${API_URL}/meetings`, {
     method: "POST",
@@ -25,11 +26,12 @@ export async function createMeetingFromText(body: {
   return res.json();
 }
 
-export async function uploadMeetingFile(file: File, title: string, participants: string): Promise<MeetingDetail> {
+export async function uploadMeetingFile(file: File, title: string, participants: string, date?: string): Promise<MeetingDetail> {
   const form = new FormData(); // the browser sets the multipart Content-Type itself
   form.append("file", file);
   form.append("title", title);
   form.append("participants", participants);
+  if (date) form.append("date", date);
   const res = await fetch(`${API_URL}/meetings/upload`, { method: "POST", body: form });
   if (!res.ok) throw await failure(res);
   return res.json();
